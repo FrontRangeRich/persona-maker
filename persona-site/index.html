@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Persona Maker</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f3; min-height: 100vh; padding: 2rem 1rem; color: #1a1a1a; }
+  .container { max-width: 680px; margin: 0 auto; }
+  .header { text-align: center; margin-bottom: 2rem; }
+  .header h1 { font-size: 28px; font-weight: 600; color: #1a1a1a; margin-bottom: 6px; }
+  .header p { font-size: 15px; color: #666; }
+  .card { background: #fff; border-radius: 12px; border: 1px solid #e5e5e5; padding: 1.5rem; margin-bottom: 1rem; }
+  .step { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+  .step:last-child { margin-bottom: 0; }
+  .step-num { width: 24px; height: 24px; border-radius: 50%; background: #e8f0fe; color: #1a56db; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .step-text { font-size: 14px; color: #444; line-height: 1.5; }
+  label { display: block; font-size: 13px; color: #666; margin-bottom: 6px; margin-top: 14px; }
+  input[type="text"], textarea { width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; font-family: inherit; color: #1a1a1a; background: #fff; outline: none; transition: border-color 0.15s; }
+  input[type="text"]:focus, textarea:focus { border-color: #1a56db; }
+  textarea { min-height: 160px; resize: vertical; line-height: 1.5; }
+  .count-row { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+  .count-label { font-size: 13px; color: #666; }
+  .count-btn { width: 30px; height: 30px; border-radius: 50%; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; background: #fff; border: 1px solid #ddd; color: #1a1a1a; line-height: 1; }
+  .count-btn:hover { background: #f5f5f5; }
+  .count-val { font-size: 18px; font-weight: 500; min-width: 24px; text-align: center; }
+  button.gen-btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 24px; background: #1a56db; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 500; cursor: pointer; margin-top: 14px; transition: background 0.15s; }
+  button.gen-btn:hover { background: #1447b8; }
+  button.gen-btn:disabled { background: #93afe8; cursor: not-allowed; }
+  .status { font-size: 13px; color: #888; margin-top: 10px; min-height: 18px; }
+  .results-wrap { display: none; margin-top: 1.5rem; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .tab { padding: 7px 16px; border-radius: 8px; font-size: 14px; cursor: pointer; border: 1px solid #ddd; background: #fff; color: #666; font-family: inherit; }
+  .tab.active { background: #e8f0fe; color: #1a56db; border-color: transparent; font-weight: 500; }
+  .persona-panel { display: none; }
+  .persona-panel.active { display: block; }
+  .persona-card { background: #fff; border-radius: 12px; border: 1px solid #e5e5e5; padding: 1.5rem; }
+  .persona-header { display: flex; align-items: center; gap: 14px; margin-bottom: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid #f0f0f0; }
+  .avatar { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 600; flex-shrink: 0; }
+  .avatar.c0 { background: #e8f0fe; color: #1a56db; }
+  .avatar.c1 { background: #e6f4ea; color: #1e8e3e; }
+  .avatar.c2 { background: #fef3e2; color: #b06000; }
+  .persona-name { font-size: 22px; font-weight: 600; color: #1a1a1a; }
+  .persona-tagline { font-size: 14px; color: #888; margin-top: 2px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .section { background: #f8f8f6; border-radius: 8px; padding: 12px 14px; }
+  .section.full { grid-column: 1 / -1; }
+  .section-title { font-size: 11px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; }
+  .section-body { font-size: 14px; color: #1a1a1a; line-height: 1.55; }
+  .quote { margin-top: 1.25rem; padding: 12px 16px; border-left: 3px solid #ddd; font-size: 14px; font-style: italic; color: #666; line-height: 1.6; }
+  .branding { text-align: center; margin-top: 2rem; font-size: 12px; color: #bbb; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>Customer Persona Maker</h1>
+    <p>Paste real Google reviews &rarr; get instant customer personas</p>
+  </div>
+
+  <div class="card">
+    <div class="step"><div class="step-num">1</div><div class="step-text">Go to any business on Google Maps and open their reviews</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-text">Press <strong>Ctrl+A</strong> (or <strong>Cmd+A</strong> on Mac) to select all, then <strong>Ctrl+C</strong> to copy</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-text">Paste below, choose how many personas, and click Generate</div></div>
+  </div>
+
+  <div class="card">
+    <label for="biz-name">Business name (optional)</label>
+    <input type="text" id="biz-name" placeholder="e.g. Kellergeist, Great Falls MT" />
+
+    <label for="reviews-input">Paste Google reviews here</label>
+    <textarea id="reviews-input" placeholder="Paste reviews here — raw copy-paste from Google Maps works fine. The more reviews the better."></textarea>
+
+    <div class="count-row">
+      <span class="count-label">Number of personas:</span>
+      <button class="count-btn" onclick="changeCount(-1)" aria-label="Decrease">&minus;</button>
+      <span class="count-val" id="count-display">1</span>
+      <button class="count-btn" onclick="changeCount(1)" aria-label="Increase">+</button>
+      <span style="font-size:13px;color:#888;">(max 3)</span>
+    </div>
+
+    <button class="gen-btn" id="gen-btn" onclick="generatePersonas()">
+      &#10024; Generate personas
+    </button>
+    <div class="status" id="pm-status"></div>
+  </div>
+
+  <div class="results-wrap" id="results-wrap">
+    <div class="tabs" id="tabs-row"></div>
+    <div id="personas-container"></div>
+  </div>
+
+  <div class="branding">Built with AI &middot; ICA Framework Workshop</div>
+</div>
+
+<script>
+let personaCount = 1;
+
+function changeCount(delta) {
+  personaCount = Math.max(1, Math.min(3, personaCount + delta));
+  document.getElementById('count-display').textContent = personaCount;
+}
+
+function renderPersona(p, index) {
+  return `
+    <div class="persona-card">
+      <div class="persona-header">
+        <div class="avatar c${index}">${p.initials || '?'}</div>
+        <div>
+          <div class="persona-name">${p.name || '&mdash;'}</div>
+          <div class="persona-tagline">${p.tagline || '&mdash;'}</div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="section"><div class="section-title">Age range</div><div class="section-body">${p.age || '&mdash;'}</div></div>
+        <div class="section"><div class="section-title">They visit when</div><div class="section-body">${p.when || '&mdash;'}</div></div>
+        <div class="section full"><div class="section-title">What they love</div><div class="section-body">${p.loves || '&mdash;'}</div></div>
+        <div class="section full"><div class="section-title">What frustrates them</div><div class="section-body">${p.frustrations || '&mdash;'}</div></div>
+        <div class="section full"><div class="section-title">What makes them come back</div><div class="section-body">${p.return || '&mdash;'}</div></div>
+        <div class="section full"><div class="section-title">Marketing insight</div><div class="section-body">${p.marketing || '&mdash;'}</div></div>
+      </div>
+      <div class="quote">&ldquo;${p.quote || ''}&rdquo;</div>
+    </div>`;
+}
+
+function showTab(index) {
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === index));
+  document.querySelectorAll('.persona-panel').forEach((p, i) => p.classList.toggle('active', i === index));
+}
+
+async function generatePersonas() {
+  const reviews = document.getElementById('reviews-input').value.trim();
+  const bizName = document.getElementById('biz-name').value.trim();
+  const btn = document.getElementById('gen-btn');
+  const status = document.getElementById('pm-status');
+  const resultsWrap = document.getElementById('results-wrap');
+
+  if (!reviews || reviews.length < 50) {
+    status.textContent = 'Please paste at least a few reviews to get started.';
+    return;
+  }
+
+  btn.disabled = true;
+  status.textContent = personaCount === 1 ? 'Analysing reviews\u2026' : `Building ${personaCount} distinct personas\u2026`;
+  resultsWrap.style.display = 'none';
+
+  const businessContext = bizName ? `The business is called "${bizName}".` : '';
+  const pluralInstruction = personaCount > 1
+    ? `Identify ${personaCount} DISTINCT customer segments from the reviews. Each persona should represent a meaningfully different type of customer — different age, motivation, visit pattern, or values. Do not create personas that are too similar to each other.`
+    : 'Create one detailed customer persona that best represents the typical customer.';
+
+  const prompt = `You are a marketing strategist. Analyse these customer reviews and create customer personas.
+
+${businessContext}
+
+${pluralInstruction}
+
+REVIEWS:
+${reviews}
+
+Respond ONLY with a valid JSON array — no markdown, no backticks, no explanation. Return exactly ${personaCount} persona object(s) in an array:
+[
+  {
+    "name": "Fictional first name",
+    "initials": "2-letter initials",
+    "tagline": "Short punchy descriptor e.g. 'The weekend adventurer'",
+    "age": "Age range e.g. 28-42",
+    "when": "When/how often they visit",
+    "loves": "2-3 specific things they love based on reviews",
+    "frustrations": "1-2 frustrations or unmet needs (or 'None apparent')",
+    "return": "Core reason they keep coming back",
+    "marketing": "One specific actionable marketing insight",
+    "quote": "A realistic quote this persona might say about the business"
+  }
+]`;
+
+  try {
+    const response = await fetch('/.netlify/functions/proxy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 2000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content?.map(b => b.text || '').join('') || '';
+    const clean = text.replace(/```json|```/g, '').trim();
+    const personas = JSON.parse(clean);
+
+    const tabsRow = document.getElementById('tabs-row');
+    const container = document.getElementById('personas-container');
+    tabsRow.innerHTML = '';
+    container.innerHTML = '';
+
+    personas.forEach((p, i) => {
+      if (personas.length > 1) {
+        const tab = document.createElement('button');
+        tab.className = 'tab' + (i === 0 ? ' active' : '');
+        tab.textContent = p.name || `Persona ${i + 1}`;
+        tab.onclick = () => showTab(i);
+        tabsRow.appendChild(tab);
+      }
+      const panel = document.createElement('div');
+      panel.className = 'persona-panel' + (i === 0 ? ' active' : '');
+      panel.innerHTML = renderPersona(p, i);
+      container.appendChild(panel);
+    });
+
+    resultsWrap.style.display = 'block';
+    status.textContent = '';
+  } catch(e) {
+    status.textContent = 'Something went wrong — please try again.';
+    console.error(e);
+  }
+
+  btn.disabled = false;
+}
+</script>
+</body>
+</html>
